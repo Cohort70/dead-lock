@@ -15,18 +15,24 @@ public class Transfer implements Runnable {
 
     @Override
     public void run() {
-        synchronized (accountFrom) {
+        Account firstLock = accountFrom.getAccNumber() > accountTo.getAccNumber() ? accountTo : accountFrom;
+        Account secondLock = accountFrom.getAccNumber() > accountTo.getAccNumber() ? accountFrom : accountTo;
+        firstLock.lock();
+        try {
+            Thread.sleep(1000);
+            secondLock.lock();
             try {
-                Thread.sleep(1000);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-            synchronized (accountTo) {
                 if (accountFrom.getBalance() >= amount) {
                     accountFrom.credit(amount);
                     accountTo.debit(amount);
                 }
+            } finally {
+                secondLock.unlock();
             }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        } finally {
+            firstLock.unlock();
         }
     }
 }
