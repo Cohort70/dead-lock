@@ -3,6 +3,7 @@ package ait.bank.service;
 import ait.bank.model.Account;
 
 public class Transfer implements Runnable {
+    private static Object mutex = new Object();
     private final Account accountFrom;
     private final Account accountTo;
     private final int amount;
@@ -15,20 +16,17 @@ public class Transfer implements Runnable {
 
     @Override
     public void run() {
-        Account firstLock = accountFrom.getAccNumber() > accountTo.getAccNumber() ? accountTo : accountFrom;
-        Account secondLock = accountFrom.getAccNumber() > accountTo.getAccNumber() ? accountFrom : accountTo;
-        synchronized (firstLock) {
+        synchronized (mutex) {
             try {
-                Thread.sleep(1000);
+                Thread.sleep(3000);
             } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                e.printStackTrace();
             }
-            synchronized (secondLock) {
-                if (accountFrom.getBalance() >= amount) {
-                    accountFrom.credit(amount);
-                    accountTo.debit(amount);
-                }
+            if (accountFrom.getBalance() >= amount) {
+                accountFrom.credit(amount);
+                accountTo.debit(amount);
             }
         }
+
     }
 }
